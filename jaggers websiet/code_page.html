@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Code Page - MY SITE</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f0f0f0; text-align:center; }
+.container { max-width:400px; margin:50px auto; padding:30px; background:#064e1a; color:white; border-radius:12px; box-shadow:0 0 10px rgba(0,0,0,0.2);}
+input { padding:10px; width:80%; margin-bottom:15px; border-radius:6px; border:none; font-size:16px; }
+button { padding:10px 20px; font-size:16px; border:none; border-radius:6px; background:#4CAF50; color:white; cursor:pointer; }
+button:disabled { background:#ccc; cursor:not-allowed; }
+p { margin-top:15px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Enter the Secret Code</h2>
+  <input id="codeInput" type="text" placeholder="Type code here">
+  <br>
+  <button id="submitBtn">Submit</button>
+  <p id="message"></p>
+</div>
+
+<script>
+const btn = document.getElementById('submitBtn');
+const input = document.getElementById('codeInput');
+const message = document.getElementById('message');
+
+btn.addEventListener('click', async () => {
+  const code = input.value.trim();
+  if(!code) return;
+
+  const response = await fetch('/.netlify/functions/check-code', { // Cloudflare Pages Function path
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, ip: 'client' }) // client IP is handled in backend
+  });
+
+  const data = await response.json();
+
+  if(data.success){
+    message.textContent = "✅ Code correct! You get the prize!";
+    input.disabled = true;
+    btn.disabled = true;
+  } else {
+    message.textContent = `❌ ${data.message}`;
+    if(data.locked){
+      input.disabled = true;
+      btn.disabled = true;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
